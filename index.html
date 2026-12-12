@@ -1,0 +1,1090 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>vi editor on Ubuntu</title>
+<meta name="claude:search" content="A bilingual English and Bangla step-by-step tutorial for the vi / vim terminal text editor on Ubuntu Linux. Covers installing vim, opening files, the four modes, inserting text, saving and quitting, moving, editing, search and replace, settings, and a practice playground that simulates vi in the page. Also known as a vi cheat sheet or vim for beginners; dark terminal-style design.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout concept: a dark-aubergine Ubuntu terminal world inside a calm page. Steps run down one column; English and Bangla sit side by side on wide screens and stack on phones. */
+:root{
+  --bg:#f3f1f6; --surface:#ffffff; --fg:#1c1822; --muted:#5f586b; --line:#d9d4e2;
+  --accent:#c4400f; --accent-ink:#ffffff; --code-bg:#ebe7f1;
+  --kbd-bg:#ffffff; --kbd-line:#bdb5c9;
+  --tip-bg:#e9f3e3; --tip-line:#9cc785; --warn-bg:#fdece1; --warn-line:#eba988;
+  --term:#300a24; --term-bar:#4a1d3d; --term-fg:#f1ecf3; --term-dim:#a894b0;
+  --term-green:#8ae234; --term-blue:#729fcf; --term-orange:#fcaf3e;
+  --f-head:'Space Grotesk','Noto Sans Bengali',system-ui,sans-serif;
+  --f-body:Inter,'Noto Sans Bengali',system-ui,sans-serif;
+  --f-bn:'Noto Sans Bengali','Hind Siliguri',Inter,system-ui,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#17101c; --surface:#211828; --fg:#ece7f1; --muted:#a59db1; --line:#382c43;
+    --accent:#ff8a57; --accent-ink:#1a0d06; --code-bg:#2b2135;
+    --kbd-bg:#2b2135; --kbd-line:#4d3f5c;
+    --tip-bg:#1d2a19; --tip-line:#3f6a2c; --warn-bg:#33201a; --warn-line:#7a4a33;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17101c; --surface:#211828; --fg:#ece7f1; --muted:#a59db1; --line:#382c43;
+  --accent:#ff8a57; --accent-ink:#1a0d06; --code-bg:#2b2135;
+  --kbd-bg:#2b2135; --kbd-line:#4d3f5c;
+  --tip-bg:#1d2a19; --tip-line:#3f6a2c; --warn-bg:#33201a; --warn-line:#7a4a33;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(76px + env(safe-area-inset-top,0px))}
+body{background:var(--bg);color:var(--fg);font:16px/1.65 var(--f-body);-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+.bn{font-family:var(--f-bn);line-height:1.95}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--code-bg);padding:1px 6px;border-radius:4px;white-space:nowrap}
+kbd{font:600 .82em var(--f-mono);background:var(--kbd-bg);border:1px solid var(--kbd-line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* language views */
+body[data-view="en"] .bn{display:none}
+body[data-view="bn"] .en{display:none}
+.bi{display:grid;grid-template-columns:1fr 1fr;gap:12px 36px}
+body[data-view="en"] .bi,body[data-view="bn"] .bi{grid-template-columns:minmax(0,72ch)}
+.bi>*{min-width:0}
+.bi p{margin:0 0 .8em}
+.bi p:last-child{margin-bottom:0}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{font:600 14px var(--f-mono);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.brand i{font-style:normal;color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{font:500 13px var(--f-body);color:var(--muted);background:transparent;border:0;padding:7px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg button:focus-visible,a:focus-visible,summary:focus-visible,.sim button:focus-visible,#simIn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* hero */
+.hero{padding-block:44px 28px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center}
+.eyebrow{font:500 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+h1{font:700 clamp(2.1rem,6vw,3.4rem)/1.08 var(--f-head);margin:0 0 6px;letter-spacing:-.02em;text-wrap:balance}
+h1 .bn{display:block;font-size:.62em;font-weight:600;color:var(--muted);letter-spacing:0;line-height:1.5}
+body[data-view="bn"] h1 .bn{font-size:1em;color:var(--fg)}
+.lead{margin-top:18px;color:var(--muted)}
+
+/* vi screen + terminal */
+.vi{background:var(--term);color:var(--term-fg);font:14px/1.5 var(--f-mono);border-radius:10px;overflow:hidden;border:1px solid var(--term-bar)}
+.vi .l{padding:0 12px;white-space:pre;min-height:1.5em;overflow:hidden}
+.vi .t{color:var(--term-blue)}
+.vi .s{display:flex;justify-content:space-between;gap:12px;background:var(--term-fg);color:var(--term);padding:0 12px;white-space:pre}
+.vi .m{padding:0 12px;min-height:1.5em;white-space:pre;overflow:hidden}
+.vi .ln{color:var(--term-orange)}
+.cur{display:inline-block;width:.6em;height:1.15em;background:var(--term-fg);vertical-align:text-bottom;animation:blink 1.1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cur{animation:none}html{scroll-behavior:auto}}
+.termwrap{margin:14px 0;border-radius:10px;overflow:hidden;border:1px solid var(--term-bar);background:var(--term)}
+.termwrap::before{content:attr(data-title);display:block;padding:6px 12px;background:var(--term-bar);color:var(--term-dim);font:500 12px var(--f-mono)}
+.termwrap pre{margin:0;padding:12px;overflow-x:auto;color:var(--term-fg);font:14px/1.65 var(--f-mono)}
+.termwrap code{background:none;padding:0;font-size:inherit;white-space:pre}
+.pr{color:var(--term-green)}.cm{font-weight:600}.out{color:var(--term-dim)}.hl{color:var(--term-orange)}
+
+/* diagrams */
+:root{--term-sel:#3465a4}
+.fig{margin:20px 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.figtitle{font:600 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.figtitle .bn{font-family:var(--f-bn);letter-spacing:0;text-transform:none}
+.figtitle .bn::before{content:" · "}
+body[data-view="bn"] .figtitle .bn::before{content:none}
+.fig>svg{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
+.cap{margin-top:12px;font-size:14px;color:var(--muted)}
+.cap .en,.cap .bn{display:block}
+svg .nd{fill:var(--term);stroke:var(--term-bar);stroke-width:1.5}
+svg .nd.main{stroke:var(--accent);stroke-width:3}
+svg .nm{fill:var(--term-fg);font:700 15px var(--f-mono);text-anchor:middle}
+svg .sb{fill:var(--term-dim);font:12px var(--f-mono);text-anchor:middle}
+svg .ar{stroke:var(--accent);stroke-width:2.2;fill:none}
+svg .arh{fill:var(--accent)}
+svg .lb{fill:var(--fg);font:600 12.5px var(--f-mono)}
+svg .lb.dim{fill:var(--muted);font-weight:400}
+svg .lb.r{text-anchor:end}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 6px}
+.fn{background:var(--term);color:var(--term-fg);border-radius:8px;padding:8px 12px;font:600 13px var(--f-mono);text-align:center;min-width:0}
+.fn.hl2{box-shadow:0 0 0 2px var(--accent)}
+.fn .en,.fn .bn{display:block;font:400 12px var(--f-body);color:var(--term-dim)}
+.fn .bn{font-family:var(--f-bn);line-height:1.6}
+body[data-view="bn"] .fn .bn{font-size:13px;font-weight:600;color:var(--term-fg)}
+.fa{display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12px var(--f-mono);color:var(--accent)}
+.fa::after{content:"→";font-size:20px;line-height:1;color:var(--muted)}
+.fa kbd{color:var(--fg)}
+.anno{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;margin:14px 0}
+.anno .vi .l,.anno .vi .s,.anno .vi .m{position:relative;padding-right:42px}
+.bd{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 12px var(--f-body);display:flex;align-items:center;justify-content:center}
+.legend{margin:0;padding:0;list-style:none;display:grid;gap:12px;font-size:15px}
+.legend li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start}
+.legend .bd{position:static;transform:none;margin-top:3px}
+.legend .bn{margin-top:2px}
+.pair{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.cross{display:grid;grid-template-columns:repeat(3,56px);grid-auto-rows:56px;gap:6px;justify-content:center}
+.cross>div{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;font:700 20px var(--f-mono)}
+.cross .key{background:var(--term);color:var(--term-fg)}
+.cross .key small{font:400 12px var(--f-body);color:var(--term-orange);line-height:1}
+.cross .me{color:var(--accent);font-size:22px}
+.pair .termwrap{margin:0}
+.mono{padding:12px;font:14px/1.65 var(--f-mono);color:var(--term-fg);overflow-x:auto}
+.mono .tx{white-space:pre}
+.mono .mk{position:relative;height:1.65em;color:var(--term-orange);font-weight:700}
+.mono .mk span{position:absolute;left:calc(var(--c) * 1ch)}
+.cmdline{display:flex;flex-wrap:wrap;gap:12px 8px}
+.part{display:flex;flex-direction:column;align-items:center;text-align:center;width:92px}
+.part b{font:700 22px var(--f-mono);background:var(--term);color:var(--term-fg);padding:6px 10px;border-radius:8px;border-bottom:4px solid var(--pc)}
+.part .en,.part .bn{display:block;margin-top:6px;font-size:12.5px;line-height:1.35;color:var(--muted)}
+.part .bn{font-family:var(--f-bn)}
+.sels{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}
+.sels>div{min-width:0}
+.sels .vi .l{min-height:1.5em}
+.sel{background:var(--term-sel);color:#fff}
+@media (max-width:860px){.anno{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.pair{grid-template-columns:minmax(0,1fr)}}
+
+/* sections */
+.sos{margin:8px 0 8px;border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:10px;padding:14px 16px}
+.sos strong{font-family:var(--f-head)}
+.toc{margin:28px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.toc a{display:block;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.4;height:100%}
+.toc a:hover{border-color:var(--accent)}
+.toc b{font:600 12px var(--f-mono);color:var(--accent);margin-right:6px}
+.toc .bn{display:block;color:var(--muted);font-size:13px;line-height:1.6}
+.step{padding-block:44px 8px;border-top:1px solid var(--line);margin-top:44px}
+.stepno{font:600 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.stepno .bn{font-family:var(--f-bn);letter-spacing:0;text-transform:none}
+.stepno .bn::before{content:" · "}
+body[data-view="bn"] .stepno .bn::before{content:none}
+h2{font:700 clamp(1.5rem,3.6vw,2.1rem)/1.2 var(--f-head);margin:0 0 18px;letter-spacing:-.01em;text-wrap:balance}
+h2 .en{display:block}
+h2 .bn{display:block;font-size:.78em;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:2px;line-height:1.5}
+body[data-view="bn"] h2 .bn{font-size:1em;color:var(--fg)}
+h3{font:600 1.05rem var(--f-head);margin:26px 0 8px}
+.note,.warn{border-radius:10px;padding:12px 14px;margin:16px 0;border:1px solid}
+.note{background:var(--tip-bg);border-color:var(--tip-line)}
+.warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.note b,.warn b{font-family:var(--f-head)}
+
+/* tables */
+.tw{margin:14px 0}
+table.keys{width:100%;border-collapse:collapse;font-size:15px}
+.keys th{text-align:left;font:600 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 12px 8px 0;border-bottom:2px solid var(--line)}
+.keys td{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.keys td:first-child{white-space:nowrap;width:1%}
+.keys td.bn{font-size:15px}
+.keys tr td:first-child kbd+kbd,.keys tr td:first-child code+kbd{margin-left:4px}
+@media (max-width:700px){
+  .keys thead{display:none}
+  .keys,.keys tbody,.keys tr,.keys td{display:block;width:auto}
+  .keys tr{padding:10px 0;border-bottom:1px solid var(--line)}
+  .keys td{border:0;padding:2px 0}
+  .keys td:first-child{white-space:normal;width:auto;padding-bottom:4px}
+}
+
+/* mode cards */
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.card h3{margin:0 0 4px;font-family:var(--f-mono);font-size:1rem}
+.chip{display:inline-block;font:500 12px var(--f-mono);background:var(--term);color:var(--term-fg);border-radius:5px;padding:2px 8px;margin-bottom:10px}
+.card p{margin:0 0 .6em;font-size:15px}
+
+.anat{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:14px 0;font-size:15px}
+.anat>div{min-width:0}
+.anat .k{white-space:nowrap}
+
+ol.steps{padding-left:1.3em;margin:12px 0}
+ol.steps li{margin:0 0 12px;padding-left:4px}
+ol.steps li::marker{color:var(--accent);font-weight:600}
+ol.steps .bi{gap:2px 36px}
+
+/* playground */
+.sim{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:16px 0}
+.sim .vi{cursor:text}
+.sim .vi .l{min-height:1.5em}
+.sim .keysrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sim button{font:600 13px var(--f-mono);background:var(--kbd-bg);color:var(--fg);border:1px solid var(--kbd-line);border-bottom-width:2px;border-radius:6px;padding:7px 10px;cursor:pointer}
+.sim button:hover{border-color:var(--accent)}
+#simIn{width:100%;margin-top:12px;font:15px var(--f-mono);background:var(--bg);color:var(--fg);border:1px solid var(--kbd-line);border-radius:8px;padding:10px 12px}
+.sim .hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0 16px}
+summary{cursor:pointer;padding:12px 0;font-weight:600;list-style-position:outside}
+summary .bn{display:block;font-weight:500;color:var(--muted);font-size:14px}
+details[open] summary{border-bottom:1px solid var(--line);margin-bottom:12px}
+details .bi{padding-bottom:14px}
+
+footer{margin-top:64px;border-top:1px solid var(--line);padding-block:26px 48px;color:var(--muted);font-size:14px}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:minmax(0,1fr);padding-block:28px 12px}
+  .bi{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><i>$</i> vi on ubuntu</div>
+    <div class="seg" role="group" aria-label="Language / ভাষা">
+      <button type="button" data-v="both" aria-pressed="true">EN + বাংলা</button>
+      <button type="button" data-v="en" aria-pressed="false">English</button>
+      <button type="button" data-v="bn" aria-pressed="false">বাংলা</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="hero">
+  <div>
+    <p class="eyebrow">Ubuntu · Terminal · vi / vim</p>
+    <h1><span class="en" lang="en">vi editor on Ubuntu</span><span class="bn" lang="bn">উবুন্টুতে vi এডিটর</span></h1>
+    <div class="lead bi">
+      <div class="en" lang="en"><p>A step-by-step guide to opening, editing, saving and quitting files with vi, explained in English and Bangla. Every command is in a terminal block, so you can type along.</p></div>
+      <div class="bn" lang="bn"><p>vi দিয়ে ফাইল খোলা, এডিট করা, সেভ করা এবং বের হওয়ার ধাপে ধাপে গাইড, ইংরেজি ও বাংলায় ব্যাখ্যাসহ। প্রতিটি কমান্ড টার্মিনাল ব্লকে দেওয়া আছে, সাথে সাথে টাইপ করে দেখুন।</p></div>
+    </div>
+  </div>
+  <div class="vi" role="img" aria-label="A vi window showing two lines of text and an INSERT mode indicator">
+    <div class="l">Hello, Ubuntu!</div>
+    <div class="l">I am learning vi.<span class="cur"></span></div>
+    <div class="l t">~</div><div class="l t">~</div><div class="l t">~</div><div class="l t">~</div>
+    <div class="s"><span>practice.txt [+]</span><span>2,18   All</span></div>
+    <div class="m">-- INSERT --</div>
+  </div>
+</section>
+
+<div class="sos">
+  <div class="bi">
+    <div class="en" lang="en"><strong>Stuck inside vi?</strong> Press <kbd>Esc</kbd> twice, type <code>:q!</code> and press <kbd>Enter</kbd>. This quits and throws away unsaved changes.</div>
+    <div class="bn" lang="bn"><strong>vi-এর ভেতরে আটকে গেছেন?</strong> <kbd>Esc</kbd> দুইবার চাপুন, তারপর <code>:q!</code> লিখে <kbd>Enter</kbd> চাপুন। এতে সেভ না করা পরিবর্তন বাদ দিয়ে বের হয়ে যাবেন।</div>
+  </div>
+</div>
+
+<ul class="toc" aria-label="Contents">
+  <li><a href="#s1"><b>1</b><span class="en">Open the terminal</span><span class="bn">টার্মিনাল খুলুন</span></a></li>
+  <li><a href="#s2"><b>2</b><span class="en">Install full vim</span><span class="bn">পুরো vim ইনস্টল</span></a></li>
+  <li><a href="#s3"><b>3</b><span class="en">Open a file</span><span class="bn">ফাইল খুলুন</span></a></li>
+  <li><a href="#s4"><b>4</b><span class="en">Learn the modes</span><span class="bn">মোডগুলো বুঝুন</span></a></li>
+  <li><a href="#s5"><b>5</b><span class="en">Type text</span><span class="bn">লেখা টাইপ করুন</span></a></li>
+  <li><a href="#s6"><b>6</b><span class="en">Save and quit</span><span class="bn">সেভ করে বের হন</span></a></li>
+  <li><a href="#s7"><b>7</b><span class="en">Move around</span><span class="bn">কার্সর সরান</span></a></li>
+  <li><a href="#s8"><b>8</b><span class="en">Edit text</span><span class="bn">লেখা এডিট করুন</span></a></li>
+  <li><a href="#s9"><b>9</b><span class="en">Search and replace</span><span class="bn">খোঁজা ও বদলানো</span></a></li>
+  <li><a href="#s10"><b>10</b><span class="en">Select and settings</span><span class="bn">নির্বাচন ও সেটিংস</span></a></li>
+  <li><a href="#s11"><b>11</b><span class="en">Full practice run</span><span class="bn">পুরো অনুশীলন</span></a></li>
+  <li><a href="#play"><b>▶</b><span class="en">Playground</span><span class="bn">প্লেগ্রাউন্ড</span></a></li>
+  <li><a href="#help"><b>?</b><span class="en">Troubleshooting</span><span class="bn">সমস্যা ও সমাধান</span></a></li>
+</ul>
+
+<!-- ============ INTRO ============ -->
+<section class="step" id="intro">
+  <div class="stepno"><span class="en">Before you start</span><span class="bn">শুরুর আগে</span></div>
+  <h2><span class="en" lang="en">What is vi?</span><span class="bn" lang="bn">vi কী?</span></h2>
+  <div class="bi">
+    <div class="en" lang="en">
+      <p>vi is a text editor that runs inside the terminal. It has no menus and no buttons. You drive it with the keyboard, and the same key does different things depending on the <strong>mode</strong> you are in. That one idea is the whole difficulty of vi. Once it makes sense, editing becomes very fast.</p>
+      <p>On Ubuntu, the <code>vi</code> command usually starts <strong>vim-tiny</strong>, a small build of Vim. It works, but a few things act strangely (for example, arrow keys can print letters in Insert mode). Step 2 installs the full <strong>vim</strong>, which fixes that. Everything in this guide works in both.</p>
+    </div>
+    <div class="bn" lang="bn">
+      <p>vi হলো একটি টেক্সট এডিটর যা টার্মিনালের ভেতরেই চলে। এখানে কোনো মেনু বা বাটন নেই। পুরোটাই কিবোর্ড দিয়ে চালাতে হয়, আর একই কী (key) আপনি কোন <strong>মোডে</strong> আছেন তার ওপর নির্ভর করে আলাদা কাজ করে। vi শেখার আসল কঠিন অংশ এটাই। এটা বুঝে গেলে এডিটিং খুব দ্রুত হয়।</p>
+      <p>উবুন্টুতে <code>vi</code> কমান্ড সাধারণত <strong>vim-tiny</strong> চালু করে, যা Vim-এর ছোট সংস্করণ। এটা কাজ করে, তবে কিছু জিনিস অদ্ভুত আচরণ করে (যেমন Insert মোডে অ্যারো কী চাপলে অক্ষর ছাপা হয়)। ধাপ ২-এ পুরো <strong>vim</strong> ইনস্টল করলে এটা ঠিক হয়ে যায়। এই গাইডের সবকিছু দুটোতেই কাজ করে।</p>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="flow">
+  <div class="stepno"><span class="en">The big picture</span><span class="bn">বড় ছবি</span></div>
+  <h2><span class="en" lang="en">The whole job in one picture</span><span class="bn" lang="bn">পুরো কাজটি এক ছবিতে</span></h2>
+  <div class="fig">
+    <div class="flow" role="img" aria-label="Flow: run vi notes.txt and you start in Normal mode. Press i to enter Insert mode and type. Press Esc to return to Normal mode. Type :wq and press Enter to save and return to the shell.">
+      <div class="fn">$ vi notes.txt<span class="en">open the file</span><span class="bn">ফাইল খুলুন</span></div>
+      <div class="fa">Enter</div>
+      <div class="fn hl2">NORMAL<span class="en">you start here</span><span class="bn">এখান থেকে শুরু</span></div>
+      <div class="fa"><kbd>i</kbd></div>
+      <div class="fn">INSERT<span class="en">type your text</span><span class="bn">লেখা টাইপ করুন</span></div>
+      <div class="fa"><kbd>Esc</kbd></div>
+      <div class="fn hl2">NORMAL<span class="en">stop typing</span><span class="bn">লেখা শেষ</span></div>
+      <div class="fa"><kbd>:wq</kbd><kbd>Enter</kbd></div>
+      <div class="fn">$<span class="en">saved, back in the shell</span><span class="bn">সেভ হয়েছে, শেলে ফিরেছেন</span></div>
+    </div>
+    <div class="cap"><span class="en" lang="en">Every vi session follows this loop: open the file, press i to type, press Esc to stop typing, then save and quit with :wq.</span><span class="bn" lang="bn">প্রতিটি vi সেশন এই চক্র মেনে চলে: ফাইল খুলুন, লেখার জন্য i চাপুন, লেখা শেষে Esc চাপুন, তারপর :wq দিয়ে সেভ করে বের হন।</span></div>
+  </div>
+</section>
+
+<!-- ============ STEP 1 ============ -->
+<section class="step" id="s1">
+  <div class="stepno"><span class="en">Step 1</span><span class="bn">ধাপ ১</span></div>
+  <h2><span class="en" lang="en">Open the terminal and check vi</span><span class="bn" lang="bn">টার্মিনাল খুলুন এবং vi আছে কিনা দেখুন</span></h2>
+  <div class="bi">
+    <div class="en" lang="en">
+      <p>Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd> to open a terminal. You can also open Show Applications and search for “Terminal”.</p>
+      <p>The line ending in <code>$</code> is the <strong>prompt</strong>. It means the shell is waiting for a command. Do not type the <code>$</code> yourself. Type only what comes after it, then press <kbd>Enter</kbd>.</p>
+    </div>
+    <div class="bn" lang="bn">
+      <p>টার্মিনাল খুলতে <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd> চাপুন। চাইলে Show Applications খুলে “Terminal” লিখে খুঁজতে পারেন।</p>
+      <p><code>$</code> দিয়ে শেষ হওয়া লাইনটির নাম <strong>প্রম্পট</strong>। এর মানে শেল আপনার কমান্ডের অপেক্ষায় আছে। <code>$</code> চিহ্নটি নিজে টাইপ করবেন না। এর পরের অংশটুকু লিখে <kbd>Enter</kbd> চাপুন।</p>
+    </div>
+  </div>
+  <div class="termwrap" data-title="user@ubuntu: ~"><pre><code><span class="pr">$</span> <span class="cm">which vi</span>
+<span class="out">/usr/bin/vi</span>
+<span class="pr">$</span> <span class="cm">readlink -f "$(which vi)"</span>
+<span class="out">/usr/bin/vim.tiny</span></code></pre></div>
+  <div class="bi">
+    <div class="en" lang="en">
+      <p><code>which vi</code> prints where the command lives. <code>readlink -f</code> follows the shortcut to the real program. If the answer ends in <code>vim.tiny</code>, you have the small build, so continue to Step 2. If it ends in <code>vim.basic</code>, you already have full vim and can skip to Step 3. If you see <code>command not found</code>, Step 2 installs it too.</p>
+    </div>
+    <div class="bn" lang="bn">
+      <p><code>which vi</code> দেখায় কমান্ডটি কোথায় আছে। <code>readlink -f</code> শর্টকাট অনুসরণ করে আসল প্রোগ্রামটি দেখায়। উত্তর <code>vim.tiny</code> দিয়ে শেষ হলে আপনার কাছে ছোট সংস্করণ আছে, তাই ধাপ ২-এ যান। <code>vim.basic</code> দেখালে পুরো vim আগেই আছে, ধাপ ৩-এ চলে যেতে পারেন। <code>command not found</code> দেখালেও ধাপ ২ ইনস্টল করে দেবে।</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STEP 2 ============ -->
+<section class="step" id="s2">
+  <div class="stepno"><span class="en">Step 2</span><span class="bn">ধাপ ২</span></div>
+  <h2><span class="en" lang="en">Install the full vim</span><span class="bn" lang="bn">পুরো vim ইনস্টল করুন</span></h2>
+  <div class="termwrap" data-title="user@ubuntu: ~"><pre><code><span class="pr">$</span> <span class="cm">sudo apt update</span>
+<span class="pr">$</span> <span class="cm">sudo apt install vim</span>
+<span class="pr">$</span> <span class="cm">vim --version | head -n 1</span>
+<span class="out">VIM - Vi IMproved 9.x</span></code></pre></div>
+  <div class="bi">
+    <div class="en" lang="en">
+      <p><code>sudo</code> runs a command with administrator rights, so it asks for your password. Nothing appears while you type it. That is normal. Type it and press <kbd>Enter</kbd>.</p>
+      <p><code>apt update</code> refreshes the list of available packages. <code>apt install vim</code> downloads and installs vim. If it asks “Do you want to continue?”, type <code>Y</code>.</p>
+      <p>After this, <code>vi</code> normally opens the full Vim, and you can also type <code>vim</code>. The package also gives you <code>vimtutor</code>, a built-in 30 minute lesson.</p>
+    </div>
+    <div class="bn" lang="bn">
+      <p><code>sudo</code> অ্যাডমিন অধিকার নিয়ে কমান্ড চালায়, তাই পাসওয়ার্ড চায়। পাসওয়ার্ড টাইপ করার সময় স্ক্রিনে কিছু দেখা যায় না, এটাই স্বাভাবিক। লিখে <kbd>Enter</kbd> চাপুন।</p>
+      <p><code>apt update</code> পাওয়া যাবে এমন প্যাকেজের তালিকা নতুন করে আনে। <code>apt install vim</code> vim ডাউনলোড ও ইনস্টল করে। “Do you want to continue?” জিজ্ঞেস করলে <code>Y</code> লিখুন।</p>
+      <p>এরপর <code>vi</code> সাধারণত পুরো Vim খোলে, <code>vim</code> লিখেও খুলতে পারেন। প্যাকেজের সাথে <code>vimtutor</code> নামে ৩০ মিনিটের একটি বিল্ট-ইন পাঠও পাবেন।</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STEP 3 ============ -->
+<section class="step" id="s3">
+  <div class="stepno"><span class="en">Step 3</span><span class="bn">ধাপ ৩</span></div>
+  <h2><span class="en" lang="en">Open a file</span><span class="bn" lang="bn">ফাইল খুলুন</span></h2>
+  <div class="termwrap" data-title="user@ubuntu: ~"><pre><code><span class="pr">$</span> <span class="cm">cd ~</span>
+<span class="pr">$</span> <span class="cm">vi practice.txt</span></code></pre></div>
+  <div class="bi">
+    <div class="en" lang="en">
+      <p><code>cd ~</code> moves you to your home folder. <code>vi practice.txt</code> opens the file. If it does not exist yet, vi starts an empty one and the file is only created on disk when you save.</p>
+      <p>You will see a screen like the one below. Each <code>~</code> marks a line past the end of the file. vi starts in <strong>Normal mode</strong>, so typing letters does <em>not</em> insert text yet. That is expected.</p>
+    </div>
+    <div class="bn" lang="bn">
+      <p><code>cd ~</code> আপনাকে হোম ফোল্ডারে নিয়ে যায়। <code>vi practice.txt</code> ফাইলটি খোলে। ফাইলটি আগে না থাকলে vi একটি খালি ফাইল দেখায়, আর আপনি সেভ করলে তবেই ডিস্কে ফাইলটি তৈরি হয়।</p>
+      <p>নিচের মতো একটি স্ক্রিন দেখতে পাবেন। প্রতিটি <code>~</code> মানে ফাইলের শেষের পরের ফাঁকা লাইন। vi <strong>নরমাল মোডে</strong> শুরু হয়, তাই অক্ষর টাইপ করলে এখনো লেখা ঢুকবে <em>না</em>। এটাই স্বাভাবিক।</p>
+    </div>
+  </div>
+  <div class="vi" style="margin:14px 0;max-width:560px" role="img" aria-label="An empty vi window for practice.txt">
+    <div class="l"><span class="cur"></span></div>
+    <div class="l t">~</div><div class="l t">~</div><div class="l t">~</div><div class="l t">~</div>
+    <div class="m">"practice.txt" [New]</div>
+  </div>
+  <h3><span class="en">Anatomy of the vi screen</span><span class="bn">vi স্ক্রিনের গঠন</span></h3>
+  <div class="anno">
+    <div class="vi" role="img" aria-label="A vi screen with five numbered parts: the text area, the cursor, the tilde lines, the status line and the bottom line">
+      <div class="l">Hello, Ubuntu!<span class="bd">1</span></div>
+      <div class="l">I am learning vi.<span class="cur"></span><span class="bd">2</span></div>
+      <div class="l t">~<span class="bd">3</span></div>
+      <div class="l t">~</div>
+      <div class="s"><span>practice.txt [+]</span><span>2,17   All</span><span class="bd">4</span></div>
+      <div class="m">-- INSERT --<span class="bd">5</span></div>
+    </div>
+    <ol class="legend">
+      <li><span class="bd">1</span><div><div class="en" lang="en"><strong>Text area.</strong> The text of your file. You edit it here.</div><div class="bn" lang="bn"><strong>টেক্সট এরিয়া।</strong> আপনার ফাইলের লেখা। এখানেই এডিট করবেন।</div></div></li>
+      <li><span class="bd">2</span><div><div class="en" lang="en"><strong>Cursor.</strong> Typing and commands act at this spot.</div><div class="bn" lang="bn"><strong>কার্সর।</strong> টাইপ ও কমান্ড এই জায়গায় কাজ করে।</div></div></li>
+      <li><span class="bd">3</span><div><div class="en" lang="en"><strong>Tilde lines.</strong> <code>~</code> marks lines past the end of the file. They are not real text.</div><div class="bn" lang="bn"><strong>টিল্ডা লাইন।</strong> <code>~</code> ফাইলের শেষের পরের লাইন বোঝায়। এগুলো আসল লেখা নয়।</div></div></li>
+      <li><span class="bd">4</span><div><div class="en" lang="en"><strong>Status line.</strong> File name, <code>[+]</code> for unsaved changes, and the cursor position as line,column. Vim shows this bar after <code>:set laststatus=2</code>. By default it shows only the position, at the bottom right.</div><div class="bn" lang="bn"><strong>স্ট্যাটাস লাইন।</strong> ফাইলের নাম, সেভ না করা পরিবর্তন থাকলে <code>[+]</code>, আর কার্সরের অবস্থান লাইন,কলাম আকারে। <code>:set laststatus=2</code> দিলে Vim এই বার দেখায়। ডিফল্টে শুধু অবস্থানটি নিচের ডান দিকে দেখায়।</div></div></li>
+      <li><span class="bd">5</span><div><div class="en" lang="en"><strong>Bottom line.</strong> Shows the current mode (<code>-- INSERT --</code>), messages and errors, and a <code>:</code> command as you type it.</div><div class="bn" lang="bn"><strong>নিচের লাইন।</strong> বর্তমান মোড (<code>-- INSERT --</code>), বার্তা ও ত্রুটি, এবং <code>:</code> কমান্ড লেখার সময় সেটি দেখায়।</div></div></li>
+    </ol>
+  </div>
+  <h3><span class="en">Other ways to open files</span><span class="bn">ফাইল খোলার অন্যান্য উপায়</span></h3>
+  <div class="tw"><table class="keys">
+    <thead><tr><th>Command</th><th class="en">What it does</th><th class="bn">কী করে</th></tr></thead>
+    <tbody>
+      <tr><td><code>vi file.txt</code></td><td class="en" lang="en">Open file.txt, or start a new one</td><td class="bn" lang="bn">file.txt খোলে, না থাকলে নতুন শুরু করে</td></tr>
+      <tr><td><code>vi</code></td><td class="en" lang="en">Start empty. Name it when you save with <code>:w name</code></td><td class="bn" lang="bn">খালি শুরু। সেভের সময় <code>:w নাম</code> দিয়ে নাম দিন</td></tr>
+      <tr><td><code>vi +25 file.txt</code></td><td class="en" lang="en">Open and jump to line 25</td><td class="bn" lang="bn">খুলে সরাসরি ২৫ নম্বর লাইনে যায়</td></tr>
+      <tr><td><code>vi +/error log.txt</code></td><td class="en" lang="en">Open and jump to the first “error”</td><td class="bn" lang="bn">খুলে প্রথম “error” শব্দে যায়</td></tr>
+      <tr><td><code>view file.txt</code></td><td class="en" lang="en">Read-only, so you cannot save by accident</td><td class="bn" lang="bn">শুধু পড়ার জন্য, ভুলে সেভ হবে না</td></tr>
+      <tr><td><code>sudo vi /etc/hosts</code></td><td class="en" lang="en">Open a system file that needs admin rights</td><td class="bn" lang="bn">অ্যাডমিন অনুমতি লাগে এমন সিস্টেম ফাইল খোলে</td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- ============ STEP 4 ============ -->
+<section class="step" id="s4">
+  <div class="stepno"><span class="en">Step 4</span><span class="bn">ধাপ ৪</span></div>
+  <h2><span class="en" lang="en">Learn the modes</span><span class="bn" lang="bn">মোডগুলো বুঝুন</span></h2>
+  <div class="bi">
+    <div class="en" lang="en"><p>This is the most important step. vi has four modes. Look at the bottom-left of the screen to see which one you are in.</p></div>
+    <div class="bn" lang="bn"><p>এটাই সবচেয়ে গুরুত্বপূর্ণ ধাপ। vi-তে চারটি মোড আছে। এখন কোন মোডে আছেন তা স্ক্রিনের নিচের বাঁ দিকে দেখে নিন।</p></div>
+  </div>
+  <div class="fig">
+    <div class="figtitle"><span class="en">Mode map</span><span class="bn">মোড ম্যাপ</span></div>
+    <svg viewBox="0 0 420 360" role="img" aria-label="Diagram of vi modes. Normal mode is in the centre. Insert mode above: enter with i, a or o, leave with Esc. Command-line mode at the bottom left: enter with colon, leave with Enter or Esc. Visual mode at the bottom right: enter with v, V or Ctrl+v, leave with Esc.">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arh" d="M0 0L10 5L0 10z"/></marker></defs>
+      <text class="lb dim" x="14" y="168">vi starts here</text>
+      <path class="ar" d="M16 182H141" marker-end="url(#ah)"/>
+      <rect class="nd" x="145" y="14" width="130" height="50" rx="8"/>
+      <text class="nm" x="210" y="36">INSERT</text><text class="sb" x="210" y="54">type text</text>
+      <rect class="nd main" x="145" y="154" width="130" height="56" rx="8"/>
+      <text class="nm" x="210" y="179">NORMAL</text><text class="sb" x="210" y="198">commands</text>
+      <rect class="nd" x="12" y="296" width="140" height="50" rx="8"/>
+      <text class="nm" x="82" y="318">COMMAND</text><text class="sb" x="82" y="336">:w  :q  :%s</text>
+      <rect class="nd" x="268" y="296" width="140" height="50" rx="8"/>
+      <text class="nm" x="338" y="318">VISUAL</text><text class="sb" x="338" y="336">select text</text>
+      <path class="ar" d="M210 152V66" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <text class="lb" x="222" y="100">in: i a o</text>
+      <text class="lb dim" x="222" y="118">out: Esc</text>
+      <path class="ar" d="M168 214L102 294" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <text class="lb r" x="124" y="248">in: :</text>
+      <text class="lb dim r" x="124" y="266">out: Enter, Esc</text>
+      <path class="ar" d="M252 214L318 294" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <text class="lb" x="296" y="248">in: v V Ctrl+v</text>
+      <text class="lb dim" x="296" y="266">out: Esc</text>
+    </svg>
+    <div class="cap">
+      <span class="en" lang="en">NORMAL is the hub. To go from one mode to another you pass through it, and <kbd>Esc</kbd> always brings you back. “in” is the key to enter a mode, “out” is the key to leave it.</span>
+      <span class="bn" lang="bn">NORMAL হলো কেন্দ্র। এক মোড থেকে অন্য মোডে যেতে এর ভেতর দিয়েই যেতে হয়, আর <kbd>Esc</kbd> সবসময় এখানে ফিরিয়ে আনে। “in” মানে ঢোকার কী, “out” মানে বের হওয়ার কী।</span>
+    </div>
+  </div>
+  <div class="fig">
+    <div class="figtitle"><span class="en">Same keys, different result</span><span class="bn">একই কী, ভিন্ন ফল</span></div>
+    <div class="sels">
+      <div>
+        <span class="chip">NORMAL · d d</span>
+        <div class="vi"><div class="l">one</div><div class="l"><span class="cur"></span></div><div class="l t">~</div><div class="m">&nbsp;</div></div>
+        <div class="cap"><span class="en" lang="en">The line “two” is deleted.</span><span class="bn" lang="bn">“two” লাইনটি মুছে যায়।</span></div>
+      </div>
+      <div>
+        <span class="chip">INSERT · d d</span>
+        <div class="vi"><div class="l">one</div><div class="l">twodd<span class="cur"></span></div><div class="l t">~</div><div class="m">-- INSERT --</div></div>
+        <div class="cap"><span class="en" lang="en">The letters d and d are typed into the text.</span><span class="bn" lang="bn">d আর d অক্ষর হিসেবে লেখায় ঢুকে যায়।</span></div>
+      </div>
+      <div>
+        <span class="chip">After : · d d</span>
+        <div class="vi"><div class="l">one</div><div class="l">two</div><div class="l t">~</div><div class="m">:dd<span class="cur"></span></div></div>
+        <div class="cap"><span class="en" lang="en">They become part of a command, and vi answers with error E492.</span><span class="bn" lang="bn">এগুলো কমান্ডের অংশ হয়ে যায়, আর vi E492 ত্রুটি দেয়।</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="modes">
+    <div class="card">
+      <span class="chip">(nothing shown)</span>
+      <h3>NORMAL</h3>
+      <div class="en" lang="en"><p>The default. Keys are <em>commands</em>: <kbd>x</kbd> deletes a character, <kbd>dd</kbd> deletes a line. Use it to move, delete, copy and paste.</p></div>
+      <div class="bn" lang="bn"><p>ডিফল্ট মোড। এখানে কী মানে <em>কমান্ড</em>: <kbd>x</kbd> একটি অক্ষর মোছে, <kbd>dd</kbd> পুরো লাইন মোছে। সরানো, মোছা, কপি ও পেস্টের কাজ এখানে হয়।</p></div>
+    </div>
+    <div class="card">
+      <span class="chip">-- INSERT --</span>
+      <h3>INSERT</h3>
+      <div class="en" lang="en"><p>Keys type text, like a normal editor. Enter with <kbd>i</kbd>, <kbd>a</kbd> or <kbd>o</kbd>. Leave with <kbd>Esc</kbd>.</p></div>
+      <div class="bn" lang="bn"><p>এখানে কী চাপলে সাধারণ এডিটরের মতো লেখা ঢোকে। <kbd>i</kbd>, <kbd>a</kbd> বা <kbd>o</kbd> দিয়ে ঢুকুন। <kbd>Esc</kbd> দিয়ে বের হন।</p></div>
+    </div>
+    <div class="card">
+      <span class="chip">:</span>
+      <h3>COMMAND-LINE</h3>
+      <div class="en" lang="en"><p>Type a command at the bottom, like <code>:wq</code>. Enter with <kbd>:</kbd> from Normal mode. <kbd>Enter</kbd> runs it, <kbd>Esc</kbd> cancels.</p></div>
+      <div class="bn" lang="bn"><p>নিচে কমান্ড লিখুন, যেমন <code>:wq</code>। নরমাল মোড থেকে <kbd>:</kbd> চেপে ঢুকুন। <kbd>Enter</kbd> কমান্ড চালায়, <kbd>Esc</kbd> বাতিল করে।</p></div>
+    </div>
+    <div class="card">
+      <span class="chip">-- VISUAL --</span>
+      <h3>VISUAL</h3>
+      <div class="en" lang="en"><p>Select text with the cursor, then act on it. Enter with <kbd>v</kbd>, <kbd>V</kbd> or <kbd>Ctrl</kbd>+<kbd>v</kbd>. Leave with <kbd>Esc</kbd>.</p></div>
+      <div class="bn" lang="bn"><p>কার্সর দিয়ে লেখা নির্বাচন করে তার ওপর কাজ করুন। <kbd>v</kbd>, <kbd>V</kbd> বা <kbd>Ctrl</kbd>+<kbd>v</kbd> দিয়ে ঢুকুন। <kbd>Esc</kbd> দিয়ে বের হন।</p></div>
+    </div>
+  </div>
+  <div class="tw"><table class="keys">
+    <thead><tr><th>From → To</th><th class="en">Press</th><th class="bn">চাপুন</th></tr></thead>
+    <tbody>
+      <tr><td>NORMAL → INSERT</td><td class="en" lang="en"><kbd>i</kbd> <kbd>a</kbd> <kbd>o</kbd> <kbd>I</kbd> <kbd>A</kbd> <kbd>O</kbd></td><td class="bn" lang="bn"><kbd>i</kbd> <kbd>a</kbd> <kbd>o</kbd> <kbd>I</kbd> <kbd>A</kbd> <kbd>O</kbd></td></tr>
+      <tr><td>INSERT → NORMAL</td><td class="en" lang="en"><kbd>Esc</kbd></td><td class="bn" lang="bn"><kbd>Esc</kbd></td></tr>
+      <tr><td>NORMAL → COMMAND-LINE</td><td class="en" lang="en"><kbd>:</kbd> (or <kbd>/</kbd> to search)</td><td class="bn" lang="bn"><kbd>:</kbd> (খুঁজতে <kbd>/</kbd>)</td></tr>
+      <tr><td>COMMAND-LINE → NORMAL</td><td class="en" lang="en"><kbd>Enter</kbd> to run, <kbd>Esc</kbd> to cancel</td><td class="bn" lang="bn">চালাতে <kbd>Enter</kbd>, বাতিলে <kbd>Esc</kbd></td></tr>
+      <tr><td>NORMAL → VISUAL</td><td class="en" lang="en"><kbd>v</kbd> <kbd>V</kbd> <kbd>Ctrl</kbd>+<kbd>v</kbd></td><td class="bn" lang="bn"><kbd>v</kbd> <kbd>V</kbd> <kbd>Ctrl</kbd>+<kbd>v</kbd></td></tr>
+      <tr><td>VISUAL → NORMAL</td><td class="en" lang="en"><kbd>Esc</kbd></td><td class="bn" lang="bn"><kbd>Esc</kbd></td></tr>
+    </tbody></table></div>
+  <div class="note"><div class="bi">
+    <div class="en" lang="en"><b>Habit to build:</b> when you are unsure what mode you are in, press <kbd>Esc</kbd>. It is harmless in Normal mode and always brings you back to it.</div>
+    <div class="bn" lang="bn"><b>অভ্যাস করুন:</b> কোন মোডে আছেন নিশ্চিত না হলে <kbd>Esc</kbd> চাপুন। নরমাল মোডে এটি কোনো ক্ষতি করে না, আর সবসময় নরমাল মোডে ফিরিয়ে আনে।</div>
+  </div></div>
+</section>
+
+<!-- ============ STEP 5 ============ -->
+<section class="step" id="s5">
+  <div class="stepno"><span class="en">Step 5</span><span class="bn">ধাপ ৫</span></div>
+  <h2><span class="en" lang="en">Type text (Insert mode)</span><span class="bn" lang="bn">লেখা টাইপ করুন (ইনসার্ট মোড)</span></h2>
+  <ol class="steps">
+    <li><div class="bi"><div class="en" lang="en">Press <kbd>i</kbd>. The bottom-left changes to <code>-- INSERT --</code>.</div><div class="bn" lang="bn"><kbd>i</kbd> চাপুন। নিচের বাঁ দিকে <code>-- INSERT --</code> দেখাবে।</div></div></li>
+    <li><div class="bi"><div class="en" lang="en">Type <code>Hello, Ubuntu!</code>, press <kbd>Enter</kbd>, then type <code>I am learning vi.</code></div><div class="bn" lang="bn"><code>Hello, Ubuntu!</code> লিখুন, <kbd>Enter</kbd> চাপুন, তারপর <code>I am learning vi.</code> লিখুন।</div></div></li>
+    <li><div class="bi"><div class="en" lang="en">Press <kbd>Esc</kbd>. <code>-- INSERT --</code> disappears. You are back in Normal mode.</div><div class="bn" lang="bn"><kbd>Esc</kbd> চাপুন। <code>-- INSERT --</code> চলে যাবে। আপনি নরমাল মোডে ফিরে এলেন।</div></div></li>
+  </ol>
+  <div class="vi" style="margin:14px 0;max-width:560px" role="img" aria-label="vi after typing two lines, in Insert mode">
+    <div class="l">Hello, Ubuntu!</div>
+    <div class="l">I am learning vi.<span class="cur"></span></div>
+    <div class="l t">~</div><div class="l t">~</div>
+    <div class="s"><span>practice.txt [+]</span><span>2,18   All</span></div>
+    <div class="m">-- INSERT --</div>
+  </div>
+  <div class="bi">
+    <div class="en" lang="en"><p>There are six ways to enter Insert mode. They differ only in <em>where</em> typing starts:</p></div>
+    <div class="bn" lang="bn"><p>ইনসার্ট মোডে ঢোকার ছয়টি উপায় আছে। পার্থক্য শুধু <em>কোথা থেকে</em> লেখা শুরু হবে তাতে:</p></div>
+  </div>
+  <div class="tw"><table class="keys">
+    <thead><tr><th>Key</th><th class="en">What it does</th><th class="bn">কী করে</th></tr></thead>
+    <tbody>
+      <tr><td><kbd>i</kbd></td><td class="en" lang="en">Insert before the cursor</td><td class="bn" lang="bn">কার্সরের আগে লেখা শুরু</td></tr>
+      <tr><td><kbd>a</kbd></td><td class="en" lang="en">Append after the cursor</td><td class="bn" lang="bn">কার্সরের পরে লেখা শুরু</td></tr>
+      <tr><td><kbd>I</kbd></td><td class="en" lang="en">Insert at the start of the line</td><td class="bn" lang="bn">লাইনের শুরুতে লেখা শুরু</td></tr>
+      <tr><td><kbd>A</kbd></td><td class="en" lang="en">Append at the end of the line</td><td class="bn" lang="bn">লাইনের শেষে লেখা শুরু</td></tr>
+      <tr><td><kbd>o</kbd></td><td class="en" lang="en">Open a new line below, then insert</td><td class="bn" lang="bn">নিচে নতুন লাইন খুলে লেখা শুরু</td></tr>
+      <tr><td><kbd>O</kbd></td><td class="en" lang="en">Open a new line above, then insert</td><td class="bn" lang="bn">ওপরে নতুন লাইন খুলে লেখা শুরু</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td class="en" lang="en">Back to Normal mode</td><td class="bn" lang="bn">নরমাল মোডে ফিরে আসে</td></tr>
+    </tbody></table></div>
+  <div class="note"><div class="bi">
+    <div class="en" lang="en"><b>Tip:</b> <kbd>Backspace</kbd> and <kbd>Enter</kbd> work in Insert mode as usual. Arrow keys work in full vim. If they print <code>A B C D</code> instead, you are on vim-tiny, so do Step 2.</div>
+    <div class="bn" lang="bn"><b>টিপ:</b> ইনসার্ট মোডে <kbd>Backspace</kbd> ও <kbd>Enter</kbd> স্বাভাবিকভাবে কাজ করে। পুরো vim-এ অ্যারো কীও কাজ করে। এর বদলে <code>A B C D</code> ছাপা হলে আপনি vim-tiny ব্যবহার করছেন, তাই ধাপ ২ করুন।</div>
+  </div></div>
+</section>
+
+<!-- ============ STEP 6 ============ -->
+<section class="step" id="s6">
+  <div class="stepno"><span class="en">Step 6</span><span class="bn">ধাপ ৬</span></div>
+  <h2><span class="en" lang="en">Save and quit</span><span class="bn" lang="bn">সেভ করে বের হন</span></h2>
+  <div class="bi">
+    <div class="en" lang="en">
+      <p>Saving and quitting are commands, so you type them in Command-line mode:</p>
+      <p>1. Press <kbd>Esc</kbd> to be sure you are in Normal mode.<br>2. Type <code>:wq</code>. As you type, the text appears at the bottom.<br>3. Press <kbd>Enter</kbd>.</p>
+      <p><code>w</code> means write (save) and <code>q</code> means quit. You are back at the shell prompt.</p>
+    </div>
+    <div class="bn" lang="bn">
+      <p>সেভ ও বের হওয়া দুটোই কমান্ড, তাই কমান্ড-লাইন মোডে লিখতে হয়:</p>
+      <p>১. নরমাল মোডে আছেন নিশ্চিত হতে <kbd>Esc</kbd> চাপুন।<br>২. <code>:wq</code> লিখুন। লেখার সময় অক্ষরগুলো নিচে দেখা যাবে।<br>৩. <kbd>Enter</kbd> চাপুন।</p>
+      <p><code>w</code> মানে write (সেভ) আর <code>q</code> মানে quit (বের হওয়া)। এবার আপনি শেল প্রম্পটে ফিরে এলেন।</p>
+    </div>
+  </div>
+  <div class="vi" style="margin:14px 0;max-width:560px" role="img" aria-label="vi with :wq typed on the bottom line">
+    <div class="l">Hello, Ubuntu!</div><div class="l">I am learning vi.</div>
+    <div class="l t">~</div><div class="l t">~</div>
+    <div class="s"><span>practice.txt [+]</span><span>2,17   All</span></div>
+    <div class="m">:wq<span class="cur"></span></div>
+  </div>
+  <div class="tw"><table class="keys">
+    <thead><tr><th>Command</th><th class="en">What it does</th><th class="bn">কী করে</th></tr></thead>
+    <tbody>
+      <tr><td><code>:w</code></td><td class="en" lang="en">Save, and keep editing</td><td class="bn" lang="bn">সেভ করে, এডিট চালিয়ে যান</td></tr>
+      <tr><td><code>:q</code></td><td class="en" lang="en">Quit (refuses if there are unsaved changes)</td><td class="bn" lang="bn">বের হন (সেভ না করা পরিবর্তন থাকলে বের হতে দেয় না)</td></tr>
+      <tr><td><code>:wq</code></td><td class="en" lang="en">Save and quit</td><td class="bn" lang="bn">সেভ করে বের হন</td></tr>
+      <tr><td><code>:x</code> <code>ZZ</code></td><td class="en" lang="en">Save only if changed, then quit</td><td class="bn" lang="bn">পরিবর্তন থাকলে সেভ করে বের হন</td></tr>
+      <tr><td><code>:q!</code> <code>ZQ</code></td><td class="en" lang="en">Quit and throw away all changes</td><td class="bn" lang="bn">সব পরিবর্তন বাদ দিয়ে বের হন</td></tr>
+      <tr><td><code>:w new.txt</code></td><td class="en" lang="en">Save a copy under a new name</td><td class="bn" lang="bn">নতুন নামে একটি কপি সেভ করে</td></tr>
+      <tr><td><code>:e!</code></td><td class="en" lang="en">Reload the file from disk and discard changes, but stay in vi</td><td class="bn" lang="bn">ডিস্ক থেকে ফাইল আবার লোড করে, পরিবর্তন বাদ দেয়, তবে vi-তেই থাকে</td></tr>
+    </tbody></table></div>
+  <div class="termwrap" data-title="user@ubuntu: ~"><pre><code><span class="pr">$</span> <span class="cm">cat practice.txt</span>
+<span class="out">Hello, Ubuntu!
+I am learning vi.</span></code></pre></div>
+  <div class="bi">
+    <div class="en" lang="en"><p>Check your work with <code>cat practice.txt</code>, which prints the file in the terminal.</p></div>
+    <div class="bn" lang="bn"><p><code>cat practice.txt</code> চালিয়ে ফাইলের লেখা টার্মিনালে দেখে নিন।</p></div>
+  </div>
+  <div class="warn"><div class="bi">
+    <div class="en" lang="en"><b>Note:</b> If <code>:q</code> shows <code>E37: No write since last change</code>, vi is protecting you. Use <code>:wq</code> to save, or <code>:q!</code> if you really want to discard.</div>
+    <div class="bn" lang="bn"><b>লক্ষ্য করুন:</b> <code>:q</code> দিলে <code>E37: No write since last change</code> দেখালে বুঝবেন vi আপনাকে রক্ষা করছে। সেভ করতে <code>:wq</code> দিন, আর সত্যিই বাদ দিতে চাইলে <code>:q!</code> দিন।</div>
+  </div></div>
+</section>
+
+<!-- ============ STEP 7 ============ -->
+<section class="step" id="s7">
+  <div class="stepno"><span class="en">Step 7</span><span class="bn">ধাপ ৭</span></div>
+  <h2><span class="en" lang="en">Move around</span><span class="bn" lang="bn">কার্সর সরান</span></h2>
+  <div class="bi">
+    <div class="en" lang="en">
+      <p>Reopen the file with <code>vi practice.txt</code>. Movement happens in Normal mode. The classic keys are <kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd> because your right hand never leaves the home row. Arrow keys work too.</p>
+      <p><strong>Counts:</strong> put a number before a command to repeat it. <code>5j</code> moves five lines down, <code>3w</code> moves three words forward.</p>
+    </div>
+    <div class="bn" lang="bn">
+      <p><code>vi practice.txt</code> দিয়ে ফাইলটি আবার খুলুন। সরানোর কাজ নরমাল মোডে হয়। ক্লাসিক কী হলো <kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd>, কারণ ডান হাত হোম রো থেকে সরাতে হয় না। অ্যারো কীও কাজ করে।</p>
+      <p><strong>সংখ্যা:</strong> কমান্ডের আগে সংখ্যা দিলে সেটি বারবার হয়। <code>5j</code> পাঁচ লাইন নিচে নামে, <code>3w</code> তিন শব্দ সামনে যায়।</p>
+    </div>
+  </div>
+  <div class="tw"><table class="keys">
+    <thead><tr><th>Key</th><th class="en">What it does</th><th class="bn">কী করে</th></tr></thead>
+    <tbody>
+      <tr><td><kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td class="en" lang="en">Left, down, up, right</td><td class="bn" lang="bn">বাঁয়ে, নিচে, ওপরে, ডানে</td></tr>
+      <tr><td><kbd>w</kbd> <kbd>b</kbd></td><td class="en" lang="en">Start of next word, start of previous word</td><td class="bn" lang="bn">পরের শব্দের শুরুতে, আগের শব্দের শুরুতে</td></tr>
+      <tr><td><kbd>e</kbd></td><td class="en" lang="en">End of the word</td><td class="bn" lang="bn">শব্দের শেষে</td></tr>
+      <tr><td><kbd>0</kbd> <kbd>^</kbd> <kbd>$</kbd></td><td class="en" lang="en">Start of line, first non-blank character, end of line</td><td class="bn" lang="bn">লাইনের শুরু, প্রথম ফাঁকা-নয় অক্ষর, লাইনের শেষ</td></tr>
+      <tr><td><kbd>gg</kbd> <kbd>G</kbd></td><td class="en" lang="en">First line, last line</td><td class="bn" lang="bn">প্রথম লাইন, শেষ লাইন</td></tr>
+      <tr><td><kbd>42G</kbd> <code>:42</code></td><td class="en" lang="en">Go to line 42</td><td class="bn" lang="bn">৪২ নম্বর লাইনে যান</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>f</kbd> <kbd>Ctrl</kbd>+<kbd>b</kbd></td><td class="en" lang="en">Page down, page up</td><td class="bn" lang="bn">এক পেজ নিচে, এক পেজ ওপরে</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>d</kbd> <kbd>Ctrl</kbd>+<kbd>u</kbd></td><td class="en" lang="en">Half page down, half page up</td><td class="bn" lang="bn">অর্ধেক পেজ নিচে, অর্ধেক পেজ ওপরে</td></tr>
+      <tr><td><kbd>%</kbd></td><td class="en" lang="en">Jump to the matching bracket ( ) { } [ ]</td><td class="bn" lang="bn">মিলে যাওয়া ব্র্যাকেটে লাফ দেয় ( ) { } [ ]</td></tr>
+    </tbody></table></div>
+<h3><span class="en">Picture it</span><span class="bn">ছবিতে দেখুন</span></h3>
+  <div class="fig pair">
+    <div>
+      <div class="figtitle"><span class="en">Cursor keys</span><span class="bn">কার্সর কী</span></div>
+      <div class="cross" role="img" aria-label="h moves left, j moves down, k moves up, l moves right">
+        <div></div><div class="key">k<small>↑</small></div><div></div>
+        <div class="key">h<small>←</small></div><div class="me">▮</div><div class="key">l<small>→</small></div>
+        <div></div><div class="key">j<small>↓</small></div><div></div>
+      </div>
+    </div>
+    <div>
+      <div class="figtitle"><span class="en">Where jumps land on one line</span><span class="bn">এক লাইনে লাফ কোথায় নামে</span></div>
+      <div class="termwrap" data-title="line 1"><div class="mono" role="img" aria-label="The line The quick brown fox jumps. 0 marks the start, dollar the end, w the start of each word, e the end of each word.">
+        <div class="tx">The quick brown fox jumps</div>
+        <div class="mk"><span style="--c:0">0</span><span style="--c:24">$</span></div>
+        <div class="mk"><span style="--c:4">w</span><span style="--c:10">w</span><span style="--c:16">w</span><span style="--c:20">w</span></div>
+        <div class="mk"><span style="--c:2">e</span><span style="--c:8">e</span><span style="--c:14">e</span><span style="--c:18">e</span><span style="--c:24">e</span></div>
+      </div></div>
+    </div>
+  </div>
+  <div class="cap"><span class="en" lang="en">The letters under the line show where each key puts the cursor: <kbd>0</kbd> start, <kbd>$</kbd> end, <kbd>w</kbd> the start of each next word, <kbd>e</kbd> the end of each word. <kbd>b</kbd> goes back to a word start.</span><span class="bn" lang="bn">লাইনের নিচের অক্ষরগুলো দেখায় প্রতিটি কী কার্সরকে কোথায় বসায়: <kbd>0</kbd> শুরু, <kbd>$</kbd> শেষ, <kbd>w</kbd> প্রতিটি পরের শব্দের শুরু, <kbd>e</kbd> প্রতিটি শব্দের শেষ। <kbd>b</kbd> আগের শব্দের শুরুতে ফেরে।</span></div>
+</section>
+
+<!-- ============ STEP 8 ============ -->
+<section class="step" id="s8">
+  <div class="stepno"><span class="en">Step 8</span><span class="bn">ধাপ ৮</span></div>
+  <h2><span class="en" lang="en">Edit text: delete, copy, paste, undo</span><span class="bn" lang="bn">লেখা এডিট করুন: মোছা, কপি, পেস্ট, আনডু</span></h2>
+  <div class="bi">
+    <div class="en" lang="en">
+      <p>These are Normal mode commands. In vi, “delete” really means <em>cut</em>: the text goes into a clipboard called a register, so <kbd>p</kbd> can paste it back. “Yank” is vi’s word for copy.</p>
+      <p>Counts work here too: <code>3dd</code> deletes three lines, <code>2yy</code> copies two lines, <code>10x</code> deletes ten characters.</p>
+    </div>
+    <div class="bn" lang="bn">
+      <p>এগুলো নরমাল মোডের কমান্ড। vi-তে “delete” আসলে <em>কাট</em>: মোছা লেখা রেজিস্টার নামের একটি ক্লিপবোর্ডে যায়, তাই <kbd>p</kbd> দিয়ে আবার বসানো যায়। “Yank” হলো vi-র ভাষায় কপি।</p>
+      <p>সংখ্যাও এখানে কাজ করে: <code>3dd</code> তিন লাইন মোছে, <code>2yy</code> দুই লাইন কপি করে, <code>10x</code> দশটি অক্ষর মোছে।</p>
+    </div>
+  </div>
+  <div class="tw"><table class="keys">
+    <thead><tr><th>Key</th><th class="en">What it does</th><th class="bn">কী করে</th></tr></thead>
+    <tbody>
+      <tr><td><kbd>x</kbd></td><td class="en" lang="en">Delete the character under the cursor</td><td class="bn" lang="bn">কার্সরের নিচের অক্ষর মোছে</td></tr>
+      <tr><td><kbd>dd</kbd></td><td class="en" lang="en">Delete (cut) the whole line</td><td class="bn" lang="bn">পুরো লাইন মোছে (কাট)</td></tr>
+      <tr><td><kbd>dw</kbd></td><td class="en" lang="en">Delete to the start of the next word</td><td class="bn" lang="bn">পরের শব্দের শুরু পর্যন্ত মোছে</td></tr>
+      <tr><td><kbd>D</kbd></td><td class="en" lang="en">Delete from the cursor to the end of the line</td><td class="bn" lang="bn">কার্সর থেকে লাইনের শেষ পর্যন্ত মোছে</td></tr>
+      <tr><td><kbd>yy</kbd> <kbd>yw</kbd></td><td class="en" lang="en">Yank (copy) the line, the word</td><td class="bn" lang="bn">লাইন কপি, শব্দ কপি</td></tr>
+      <tr><td><kbd>p</kbd> <kbd>P</kbd></td><td class="en" lang="en">Paste after / below, paste before / above</td><td class="bn" lang="bn">পরে বা নিচে পেস্ট, আগে বা ওপরে পেস্ট</td></tr>
+      <tr><td><kbd>u</kbd> <kbd>Ctrl</kbd>+<kbd>r</kbd></td><td class="en" lang="en">Undo, redo</td><td class="bn" lang="bn">আনডু, রিডু</td></tr>
+      <tr><td><kbd>r</kbd> + a character</td><td class="en" lang="en">Replace one character without entering Insert mode</td><td class="bn" lang="bn">ইনসার্ট মোডে না গিয়ে একটি অক্ষর বদলায়</td></tr>
+      <tr><td><kbd>cw</kbd> <kbd>cc</kbd></td><td class="en" lang="en">Change the word, the line: deletes it and enters Insert mode</td><td class="bn" lang="bn">শব্দ বা লাইন বদলায়: মুছে ইনসার্ট মোডে যায়</td></tr>
+      <tr><td><kbd>J</kbd></td><td class="en" lang="en">Join the next line onto this one</td><td class="bn" lang="bn">পরের লাইনটি এই লাইনের সাথে জোড়ে</td></tr>
+      <tr><td><kbd>.</kbd></td><td class="en" lang="en">Repeat the last change</td><td class="bn" lang="bn">শেষ পরিবর্তনটি আবার করে</td></tr>
+      <tr><td><kbd>~</kbd></td><td class="en" lang="en">Switch a character between upper and lower case</td><td class="bn" lang="bn">অক্ষরের বড় ও ছোট হাতের রূপ বদলায়</td></tr>
+    </tbody></table></div>
+  <div class="note"><div class="bi">
+    <div class="en" lang="en"><b>Try it:</b> put the cursor on line 1, press <kbd>yy</kbd>, then <kbd>p</kbd>. The line is duplicated below. Press <kbd>u</kbd> and the duplicate disappears.</div>
+    <div class="bn" lang="bn"><b>করে দেখুন:</b> কার্সর ১ নম্বর লাইনে রেখে <kbd>yy</kbd> চাপুন, তারপর <kbd>p</kbd>। লাইনটি নিচে দ্বিতীয়বার আসবে। <kbd>u</kbd> চাপলে নকলটি চলে যাবে।</div>
+  </div></div>
+<h3><span class="en">Picture it</span><span class="bn">ছবিতে দেখুন</span></h3>
+  <div class="fig">
+    <div class="figtitle"><span class="en">Copy</span><span class="bn">কপি</span></div>
+    <div class="flow">
+      <div class="fn"><span class="en">a line in the file</span><span class="bn">ফাইলের একটি লাইন</span></div>
+      <div class="fa"><kbd>yy</kbd></div>
+      <div class="fn hl2">register<span class="en">hidden clipboard</span><span class="bn">লুকানো ক্লিপবোর্ড</span></div>
+      <div class="fa"><kbd>p</kbd></div>
+      <div class="fn"><span class="en">copy appears below</span><span class="bn">নিচে কপি বসে</span></div>
+    </div>
+    <div class="figtitle" style="margin-top:18px"><span class="en">Cut</span><span class="bn">কাট</span></div>
+    <div class="flow">
+      <div class="fn"><span class="en">a line in the file</span><span class="bn">ফাইলের একটি লাইন</span></div>
+      <div class="fa"><kbd>dd</kbd></div>
+      <div class="fn hl2">register<span class="en">line is removed from the file</span><span class="bn">লাইনটি ফাইল থেকে সরে যায়</span></div>
+      <div class="fa"><kbd>p</kbd></div>
+      <div class="fn"><span class="en">pasted anywhere you move</span><span class="bn">যেখানে সরবেন সেখানে পেস্ট</span></div>
+    </div>
+    <div class="cap"><span class="en" lang="en">Both <kbd>yy</kbd> and <kbd>dd</kbd> fill the register. <kbd>p</kbd> pastes what is in it. Move the cursor first to choose where it lands.</span><span class="bn" lang="bn"><kbd>yy</kbd> ও <kbd>dd</kbd> দুটোই রেজিস্টার ভরে। <kbd>p</kbd> তাতে যা আছে বসায়। কোথায় বসবে ঠিক করতে আগে কার্সর সরিয়ে নিন।</span></div>
+  </div>
+</section>
+
+<!-- ============ STEP 9 ============ -->
+<section class="step" id="s9">
+  <div class="stepno"><span class="en">Step 9</span><span class="bn">ধাপ ৯</span></div>
+  <h2><span class="en" lang="en">Search and replace</span><span class="bn" lang="bn">খোঁজা ও বদলানো</span></h2>
+  <div class="tw"><table class="keys">
+    <thead><tr><th>Command</th><th class="en">What it does</th><th class="bn">কী করে</th></tr></thead>
+    <tbody>
+      <tr><td><code>/text</code> <kbd>Enter</kbd></td><td class="en" lang="en">Search forward for “text”</td><td class="bn" lang="bn">সামনের দিকে “text” খোঁজে</td></tr>
+      <tr><td><code>?text</code> <kbd>Enter</kbd></td><td class="en" lang="en">Search backward</td><td class="bn" lang="bn">পিছনের দিকে খোঁজে</td></tr>
+      <tr><td><kbd>n</kbd> <kbd>N</kbd></td><td class="en" lang="en">Next match, previous match</td><td class="bn" lang="bn">পরের ম্যাচ, আগের ম্যাচ</td></tr>
+      <tr><td><kbd>*</kbd></td><td class="en" lang="en">Search for the word under the cursor</td><td class="bn" lang="bn">কার্সরের নিচের শব্দটি খোঁজে</td></tr>
+      <tr><td><code>:%s/old/new/g</code></td><td class="en" lang="en">Replace every “old” with “new” in the whole file</td><td class="bn" lang="bn">পুরো ফাইলের প্রতিটি “old” কে “new” করে</td></tr>
+      <tr><td><code>:%s/old/new/gc</code></td><td class="en" lang="en">Same, but asks before each change</td><td class="bn" lang="bn">একই, তবে প্রতিটির আগে জিজ্ঞেস করে</td></tr>
+      <tr><td><code>:s/old/new/</code></td><td class="en" lang="en">First match on the current line only</td><td class="bn" lang="bn">শুধু বর্তমান লাইনের প্রথম ম্যাচ</td></tr>
+      <tr><td><code>:noh</code></td><td class="en" lang="en">Clear search highlighting</td><td class="bn" lang="bn">সার্চ হাইলাইট বন্ধ করে</td></tr>
+    </tbody></table></div>
+  <h3><span class="en">Read the replace command piece by piece</span><span class="bn">বদলানোর কমান্ডটি টুকরো করে পড়ুন</span></h3>
+  <div class="fig">
+    <div class="cmdline" role="img" aria-label="The command :%s/old/new/g split into parts: colon for command mode, percent for all lines, s for substitute, /old is the text to find, /new is the replacement, /g means every match, then Enter runs it.">
+      <div class="part" style="--pc:var(--term-dim)"><b>:</b><span class="en">command mode</span><span class="bn">কমান্ড মোড</span></div>
+      <div class="part" style="--pc:var(--term-green)"><b>%</b><span class="en">all lines</span><span class="bn">সব লাইন</span></div>
+      <div class="part" style="--pc:var(--term-blue)"><b>s</b><span class="en">substitute</span><span class="bn">বদলাও</span></div>
+      <div class="part" style="--pc:var(--term-orange)"><b>/old</b><span class="en">text to find</span><span class="bn">যা খুঁজবে</span></div>
+      <div class="part" style="--pc:var(--accent)"><b>/new</b><span class="en">replace with</span><span class="bn">যা বসবে</span></div>
+      <div class="part" style="--pc:var(--term-blue)"><b>/g</b><span class="en">every match</span><span class="bn">প্রতিটি ম্যাচ</span></div>
+      <div class="part" style="--pc:var(--term-dim)"><b>⏎</b><span class="en">Enter runs it</span><span class="bn">Enter চালায়</span></div>
+    </div>
+  </div>
+  <div class="anat">
+    <div class="k"><code>:</code></div><div><span class="en" lang="en">Enter Command-line mode.</span><span class="bn" lang="bn">কমান্ড-লাইন মোডে ঢোকে।</span></div>
+    <div class="k"><code>%</code></div><div><span class="en" lang="en">Apply to all lines. Without it, only the current line.</span><span class="bn" lang="bn">সব লাইনে প্রযোজ্য। না দিলে শুধু বর্তমান লাইনে।</span></div>
+    <div class="k"><code>s</code></div><div><span class="en" lang="en">Substitute.</span><span class="bn" lang="bn">Substitute, অর্থাৎ বদলানো।</span></div>
+    <div class="k"><code>/old</code></div><div><span class="en" lang="en">The text to find.</span><span class="bn" lang="bn">যে লেখা খুঁজবে।</span></div>
+    <div class="k"><code>/new</code></div><div><span class="en" lang="en">The text to put in its place.</span><span class="bn" lang="bn">তার জায়গায় যে লেখা বসবে।</span></div>
+    <div class="k"><code>/g</code></div><div><span class="en" lang="en">Global: every match on a line, not only the first. Add <code>c</code> to confirm each one with <kbd>y</kbd> / <kbd>n</kbd> / <kbd>a</kbd> (all) / <kbd>q</kbd> (quit).</span><span class="bn" lang="bn">Global: লাইনের প্রতিটি ম্যাচ, শুধু প্রথমটি নয়। <code>c</code> যোগ করলে প্রতিটিতে <kbd>y</kbd> / <kbd>n</kbd> / <kbd>a</kbd> (সব) / <kbd>q</kbd> (থামুন) দিয়ে নিশ্চিত করতে হয়।</span></div>
+  </div>
+  <div class="note"><div class="bi">
+    <div class="en" lang="en"><b>Tip:</b> search is case sensitive by default. Run <code>:set ignorecase</code> to ignore case. If the text you search contains a <code>/</code>, such as a file path, use another separator: <code>:%s#/old/path#/new/path#g</code>.</div>
+    <div class="bn" lang="bn"><b>টিপ:</b> সার্চ ডিফল্টভাবে বড় ও ছোট হাতের অক্ষর আলাদা ধরে। অক্ষরের ধরন উপেক্ষা করতে <code>:set ignorecase</code> চালান। খোঁজা লেখায় <code>/</code> থাকলে (যেমন ফাইলের পাথ) অন্য বিভাজক ব্যবহার করুন: <code>:%s#/old/path#/new/path#g</code>।</div>
+  </div></div>
+</section>
+
+<!-- ============ STEP 10 ============ -->
+<section class="step" id="s10">
+  <div class="stepno"><span class="en">Step 10</span><span class="bn">ধাপ ১০</span></div>
+  <h2><span class="en" lang="en">Select text and set up vi</span><span class="bn" lang="bn">লেখা নির্বাচন করুন এবং vi সাজান</span></h2>
+  <h3><span class="en">Visual mode</span><span class="bn">ভিজ্যুয়াল মোড</span></h3>
+  <div class="bi">
+    <div class="en" lang="en"><p>Press a Visual key, move the cursor to grow the selection, then press an action key.</p></div>
+    <div class="bn" lang="bn"><p>একটি ভিজ্যুয়াল কী চাপুন, কার্সর সরিয়ে নির্বাচন বাড়ান, তারপর একটি অ্যাকশন কী চাপুন।</p></div>
+  </div>
+  <div class="tw"><table class="keys">
+    <thead><tr><th>Key</th><th class="en">What it does</th><th class="bn">কী করে</th></tr></thead>
+    <tbody>
+      <tr><td><kbd>v</kbd></td><td class="en" lang="en">Select characters</td><td class="bn" lang="bn">অক্ষর নির্বাচন</td></tr>
+      <tr><td><kbd>V</kbd></td><td class="en" lang="en">Select whole lines</td><td class="bn" lang="bn">পুরো লাইন নির্বাচন</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>v</kbd></td><td class="en" lang="en">Select a rectangular block (a column)</td><td class="bn" lang="bn">আয়তাকার ব্লক (একটি কলাম) নির্বাচন</td></tr>
+      <tr><td><kbd>d</kbd> <kbd>y</kbd> <kbd>c</kbd></td><td class="en" lang="en">Then delete, copy or change the selection</td><td class="bn" lang="bn">এরপর নির্বাচিত অংশ মুছুন, কপি করুন বা বদলান</td></tr>
+      <tr><td><kbd>&gt;</kbd> <kbd>&lt;</kbd></td><td class="en" lang="en">Then indent or unindent the selected lines</td><td class="bn" lang="bn">এরপর নির্বাচিত লাইনে ইনডেন্ট দিন বা কমান</td></tr>
+    </tbody></table></div>
+  <div class="figtitle" style="margin-top:20px"><span class="en">What each key selects</span><span class="bn">প্রতিটি কী কী নির্বাচন করে</span></div>
+  <div class="sels">
+    <div>
+      <span class="chip">v</span>
+      <div class="vi" role="img" aria-label="Visual mode: the words apt update on the first line are selected"><div class="l">sudo <span class="sel">apt update</span></div><div class="l">sudo apt upgrade</div><div class="l">sudo apt install</div><div class="m">-- VISUAL --</div></div>
+      <div class="cap"><span class="en" lang="en">Characters, from where you started to where the cursor is now.</span><span class="bn" lang="bn">যেখান থেকে শুরু করেছেন সেখান থেকে কার্সর এখন যেখানে, সেই পর্যন্ত অক্ষর।</span></div>
+    </div>
+    <div>
+      <span class="chip">V</span>
+      <div class="vi" role="img" aria-label="Visual line mode: the second and third lines are selected whole"><div class="l">sudo apt update</div><div class="l sel">sudo apt upgrade</div><div class="l sel">sudo apt install</div><div class="m">-- VISUAL LINE --</div></div>
+      <div class="cap"><span class="en" lang="en">Whole lines, from the first to the last.</span><span class="bn" lang="bn">পুরো লাইন, প্রথম থেকে শেষ পর্যন্ত।</span></div>
+    </div>
+    <div>
+      <span class="chip">Ctrl+v</span>
+      <div class="vi" role="img" aria-label="Visual block mode: the word sudo is selected as a column on all three lines"><div class="l"><span class="sel">sudo</span> apt update</div><div class="l"><span class="sel">sudo</span> apt upgrade</div><div class="l"><span class="sel">sudo</span> apt install</div><div class="m">-- VISUAL BLOCK --</div></div>
+      <div class="cap"><span class="en" lang="en">A rectangle. Press <kbd>d</kbd> and “sudo” is removed from all three lines.</span><span class="bn" lang="bn">একটি আয়তক্ষেত্র। <kbd>d</kbd> চাপলে তিন লাইন থেকেই “sudo” মুছে যায়।</span></div>
+    </div>
+  </div>
+  <h3><span class="en">Useful settings</span><span class="bn">কাজের সেটিংস</span></h3>
+  <div class="tw"><table class="keys">
+    <thead><tr><th>Command</th><th class="en">What it does</th><th class="bn">কী করে</th></tr></thead>
+    <tbody>
+      <tr><td><code>:set number</code></td><td class="en" lang="en">Show line numbers (<code>:set nonumber</code> hides them)</td><td class="bn" lang="bn">লাইন নম্বর দেখায় (<code>:set nonumber</code> লুকায়)</td></tr>
+      <tr><td><code>:syntax on</code></td><td class="en" lang="en">Colour code and config files by syntax</td><td class="bn" lang="bn">কোড ও কনফিগ ফাইল সিনট্যাক্স অনুযায়ী রঙিন করে</td></tr>
+      <tr><td><code>:set hlsearch</code></td><td class="en" lang="en">Highlight all search matches</td><td class="bn" lang="bn">সব সার্চ ম্যাচ হাইলাইট করে</td></tr>
+      <tr><td><code>:set paste</code></td><td class="en" lang="en">Before pasting text from outside, so it is not auto-indented. Then <code>:set nopaste</code></td><td class="bn" lang="bn">বাইরে থেকে কপি করা লেখা পেস্টের আগে দিন, যাতে অটো-ইনডেন্ট না হয়। পরে <code>:set nopaste</code></td></tr>
+    </tbody></table></div>
+  <div class="bi">
+    <div class="en" lang="en"><p>Settings typed with <code>:set</code> vanish when you quit. To keep them, put them in a file named <code>.vimrc</code> in your home folder. vi reads it every time it starts.</p></div>
+    <div class="bn" lang="bn"><p><code>:set</code> দিয়ে দেওয়া সেটিংস বের হয়ে গেলে হারিয়ে যায়। রেখে দিতে হোম ফোল্ডারে <code>.vimrc</code> নামের একটি ফাইলে সেগুলো লিখুন। vi প্রতিবার শুরুর সময় এটি পড়ে।</p></div>
+  </div>
+  <div class="termwrap" data-title="user@ubuntu: ~"><pre><code><span class="pr">$</span> <span class="cm">vi ~/.vimrc</span></code></pre></div>
+  <div class="termwrap" data-title="~/.vimrc"><pre><code>" Show line numbers
+set number
+" A Tab is 4 columns wide, and indents are 4 columns
+set tabstop=4
+set shiftwidth=4
+" The Tab key inserts spaces
+set expandtab
+" Highlight search matches
+set hlsearch
+" Always show the status bar with the file name
+set laststatus=2
+" Syntax colours
+syntax on</code></pre></div>
+  <div class="bi">
+    <div class="en" lang="en"><p>Lines starting with <code>"</code> are comments. Type this in Insert mode, then <code>:wq</code>. The settings apply the next time you open vi.</p></div>
+    <div class="bn" lang="bn"><p><code>"</code> দিয়ে শুরু হওয়া লাইনগুলো মন্তব্য (কমেন্ট)। এটি ইনসার্ট মোডে টাইপ করে <code>:wq</code> দিন। পরের বার vi খুললে সেটিংস কাজ করবে।</p></div>
+  </div>
+</section>
+
+<!-- ============ STEP 11 ============ -->
+<section class="step" id="s11">
+  <div class="stepno"><span class="en">Step 11</span><span class="bn">ধাপ ১১</span></div>
+  <h2><span class="en" lang="en">Full practice run</span><span class="bn" lang="bn">পুরো অনুশীলন</span></h2>
+  <div class="bi">
+    <div class="en" lang="en"><p>Do this once from start to finish. It uses almost everything above.</p></div>
+    <div class="bn" lang="bn"><p>শুরু থেকে শেষ পর্যন্ত একবার করে দেখুন। ওপরের প্রায় সবকিছুই এতে আছে।</p></div>
+  </div>
+  <ol class="steps">
+    <li><div class="bi"><div class="en" lang="en">In the terminal run <code>vi notes.txt</code>.</div><div class="bn" lang="bn">টার্মিনালে <code>vi notes.txt</code> চালান।</div></div></li>
+    <li><div class="bi"><div class="en" lang="en">Press <kbd>i</kbd> and type these three lines (<kbd>Enter</kbd> after each): <code>Ubuntu notes</code>, <code>apt update refreshes the package list</code>, <code>apt install adds software</code>.</div><div class="bn" lang="bn"><kbd>i</kbd> চেপে এই তিনটি লাইন লিখুন (প্রতিটির পরে <kbd>Enter</kbd>): <code>Ubuntu notes</code>, <code>apt update refreshes the package list</code>, <code>apt install adds software</code>।</div></div></li>
+    <li><div class="bi"><div class="en" lang="en">Press <kbd>Esc</kbd>, then type <code>:w</code> and <kbd>Enter</kbd> to save. Stay in vi.</div><div class="bn" lang="bn"><kbd>Esc</kbd> চাপুন, তারপর <code>:w</code> লিখে <kbd>Enter</kbd> দিয়ে সেভ করুন। vi-তেই থাকুন।</div></div></li>
+    <li><div class="bi"><div class="en" lang="en">Press <kbd>gg</kbd> to jump to line 1. Press <kbd>dd</kbd> to delete it, then <kbd>u</kbd> to bring it back.</div><div class="bn" lang="bn"><kbd>gg</kbd> চেপে ১ নম্বর লাইনে যান। <kbd>dd</kbd> দিয়ে মুছুন, তারপর <kbd>u</kbd> দিয়ে ফিরিয়ে আনুন।</div></div></li>
+    <li><div class="bi"><div class="en" lang="en">Type <code>/install</code> and <kbd>Enter</kbd>. The cursor jumps to “install”.</div><div class="bn" lang="bn"><code>/install</code> লিখে <kbd>Enter</kbd> দিন। কার্সর “install” শব্দে চলে যাবে।</div></div></li>
+    <li><div class="bi"><div class="en" lang="en">Type <code>:%s/apt/sudo apt/g</code> and <kbd>Enter</kbd>. Both “apt” words get “sudo” in front.</div><div class="bn" lang="bn"><code>:%s/apt/sudo apt/g</code> লিখে <kbd>Enter</kbd> দিন। দুটি “apt” শব্দের সামনেই “sudo” বসবে।</div></div></li>
+    <li><div class="bi"><div class="en" lang="en">Type <code>:set number</code> and <kbd>Enter</kbd> to see line numbers. Then <code>:wq</code> and <kbd>Enter</kbd>.</div><div class="bn" lang="bn"><code>:set number</code> লিখে <kbd>Enter</kbd> দিয়ে লাইন নম্বর দেখুন। তারপর <code>:wq</code> লিখে <kbd>Enter</kbd> দিন।</div></div></li>
+    <li><div class="bi"><div class="en" lang="en">Check the result with <code>cat notes.txt</code>.</div><div class="bn" lang="bn"><code>cat notes.txt</code> চালিয়ে ফলাফল দেখুন।</div></div></li>
+  </ol>
+  <div class="termwrap" data-title="user@ubuntu: ~"><pre><code><span class="pr">$</span> <span class="cm">cat notes.txt</span>
+<span class="out">Ubuntu notes
+sudo apt update refreshes the package list
+sudo apt install adds software</span></code></pre></div>
+</section>
+
+<!-- ============ PLAYGROUND ============ -->
+<section class="step" id="play">
+  <div class="stepno"><span class="en">Playground</span><span class="bn">প্লেগ্রাউন্ড</span></div>
+  <h2><span class="en" lang="en">Try the modes right here</span><span class="bn" lang="bn">মোডগুলো এখানেই চেষ্টা করুন</span></h2>
+  <div class="bi">
+    <div class="en" lang="en"><p>This is a small imitation of vi, only to practise the mode idea. Click the screen and type, or use the buttons. Try: <kbd>i</kbd>, type a line, <kbd>Esc</kbd>, <kbd>dd</kbd>, <kbd>u</kbd>, then <code>:wq</code>. For simplicity, edits happen at the end of the text.</p></div>
+    <div class="bn" lang="bn"><p>এটি vi-র একটি ছোট নকল, শুধু মোডের ধারণা অনুশীলনের জন্য। স্ক্রিনে ক্লিক করে টাইপ করুন, বা বাটন ব্যবহার করুন। চেষ্টা করুন: <kbd>i</kbd>, একটি লাইন লিখুন, <kbd>Esc</kbd>, <kbd>dd</kbd>, <kbd>u</kbd>, তারপর <code>:wq</code>। সহজ রাখতে সম্পাদনা লেখার শেষে হয়।</p></div>
+  </div>
+  <div class="sim">
+    <div class="vi" id="simScreen" aria-live="polite"></div>
+    <input id="simIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type here to send keys (works on phones too)" aria-label="Keyboard input for the vi playground">
+    <div class="keysrow" id="simBtns">
+      <button type="button" data-k="i">i</button>
+      <button type="button" data-k="o">o</button>
+      <button type="button" data-k="Escape">Esc</button>
+      <button type="button" data-k="Enter">Enter</button>
+      <button type="button" data-k="Backspace">⌫</button>
+      <button type="button" data-seq="dd">dd</button>
+      <button type="button" data-k="x">x</button>
+      <button type="button" data-k="u">u</button>
+      <button type="button" data-cmd="w">:w</button>
+      <button type="button" data-cmd="wq">:wq</button>
+      <button type="button" data-cmd="q!">:q!</button>
+      <button type="button" data-cmd="set number">:set number</button>
+    </div>
+    <p class="hint"><span class="en" lang="en">Normal mode keys here: i a o dd x u and the colon commands w, q, wq, q!, set number, set nonumber.</span><span class="bn" lang="bn">এখানে নরমাল মোডের কী: i a o dd x u, আর কোলন কমান্ড w, q, wq, q!, set number, set nonumber।</span></p>
+  </div>
+</section>
+
+<!-- ============ TROUBLESHOOTING ============ -->
+<section class="step" id="help">
+  <div class="stepno"><span class="en">Troubleshooting</span><span class="bn">সমস্যা ও সমাধান</span></div>
+  <h2><span class="en" lang="en">When something goes wrong</span><span class="bn" lang="bn">কিছু ভুল হলে</span></h2>
+
+  <details><summary><span class="en" lang="en">I cannot quit vi</span><span class="bn" lang="bn">আমি vi থেকে বের হতে পারছি না</span></summary>
+    <div class="bi">
+      <div class="en" lang="en"><p>Press <kbd>Esc</kbd> twice, then type <code>:q!</code> and <kbd>Enter</kbd> to quit without saving, or <code>:wq</code> to save and quit. If you pressed <kbd>Ctrl</kbd>+<kbd>z</kbd>, vi is only paused: type <code>fg</code> to bring it back.</p></div>
+      <div class="bn" lang="bn"><p><kbd>Esc</kbd> দুইবার চাপুন, তারপর সেভ না করে বের হতে <code>:q!</code> ও <kbd>Enter</kbd> লিখুন, অথবা সেভ করে বের হতে <code>:wq</code>। <kbd>Ctrl</kbd>+<kbd>z</kbd> চেপে থাকলে vi শুধু থামানো আছে: ফিরিয়ে আনতে <code>fg</code> লিখুন।</p></div>
+    </div></details>
+
+  <details><summary><span class="en" lang="en">I type letters but nothing is inserted, or strange things happen</span><span class="bn" lang="bn">অক্ষর টাইপ করছি কিন্তু লেখা ঢুকছে না, বা অদ্ভুত কিছু হচ্ছে</span></summary>
+    <div class="bi">
+      <div class="en" lang="en"><p>You are in Normal mode, where letters are commands. Press <kbd>i</kbd> and wait for <code>-- INSERT --</code> before typing. Also check that Caps Lock is off: with it on, <kbd>d</kbd> becomes <kbd>D</kbd> and a different command runs.</p></div>
+      <div class="bn" lang="bn"><p>আপনি নরমাল মোডে আছেন, যেখানে অক্ষর মানে কমান্ড। <kbd>i</kbd> চেপে <code>-- INSERT --</code> দেখা পর্যন্ত অপেক্ষা করুন, তারপর টাইপ করুন। Caps Lock বন্ধ আছে কিনা দেখুন: চালু থাকলে <kbd>d</kbd> হয়ে যায় <kbd>D</kbd> এবং অন্য কমান্ড চলে।</p></div>
+    </div></details>
+
+  <details><summary><span class="en" lang="en">Arrow keys print A, B, C, D in Insert mode</span><span class="bn" lang="bn">ইনসার্ট মোডে অ্যারো কী A, B, C, D ছাপাচ্ছে</span></summary>
+    <div class="bi">
+      <div class="en" lang="en"><p>This is the vim-tiny behaviour. Install full vim with <code>sudo apt install vim</code> (Step 2). As a quick fix inside vi, run <code>:set nocompatible</code>.</p></div>
+      <div class="bn" lang="bn"><p>এটি vim-tiny-র আচরণ। <code>sudo apt install vim</code> দিয়ে পুরো vim ইনস্টল করুন (ধাপ ২)। দ্রুত সমাধান হিসেবে vi-র ভেতরে <code>:set nocompatible</code> চালান।</p></div>
+    </div></details>
+
+  <details><summary><span class="en" lang="en">E37: No write since last change</span><span class="bn" lang="bn">E37: No write since last change</span></summary>
+    <div class="bi">
+      <div class="en" lang="en"><p>You tried <code>:q</code> with unsaved edits. Use <code>:wq</code> to keep them, or <code>:q!</code> to discard them.</p></div>
+      <div class="bn" lang="bn"><p>সেভ না করা পরিবর্তন নিয়ে আপনি <code>:q</code> দিয়েছিলেন। রাখতে চাইলে <code>:wq</code>, বাদ দিতে চাইলে <code>:q!</code> দিন।</p></div>
+    </div></details>
+
+  <details><summary><span class="en" lang="en">“Swap file … already exists”</span><span class="bn" lang="bn">“Swap file … already exists” দেখাচ্ছে</span></summary>
+    <div class="bi">
+      <div class="en" lang="en"><p>vi keeps a hidden <code>.swp</code> file while you edit. The message appears if the file is open in another terminal, or if vi or the computer crashed earlier. If it is open elsewhere, press <kbd>Q</kbd> to quit. If it was a crash, press <kbd>R</kbd> to recover your edits, check them, save, and then delete the old swap file by answering <kbd>D</kbd> next time.</p></div>
+      <div class="bn" lang="bn"><p>এডিট করার সময় vi একটি লুকানো <code>.swp</code> ফাইল রাখে। ফাইলটি অন্য টার্মিনালে খোলা থাকলে, অথবা আগে vi বা কম্পিউটার ক্র্যাশ করে থাকলে এই বার্তা আসে। অন্য জায়গায় খোলা থাকলে <kbd>Q</kbd> চেপে বের হন। ক্র্যাশ হয়ে থাকলে <kbd>R</kbd> চেপে আপনার এডিট ফিরিয়ে আনুন, দেখে নিয়ে সেভ করুন, এবং পরের বার <kbd>D</kbd> দিয়ে পুরোনো সোয়াপ ফাইল মুছে দিন।</p></div>
+    </div></details>
+
+  <details><summary><span class="en" lang="en">Cannot save: the file is read-only or I opened a system file without sudo</span><span class="bn" lang="bn">সেভ হচ্ছে না: ফাইল রিড-অনলি, বা sudo ছাড়া সিস্টেম ফাইল খুলেছি</span></summary>
+    <div class="bi">
+      <div class="en" lang="en"><p>Files like <code>/etc/hosts</code> need admin rights. Next time open them with <code>sudo vi</code>. If you already made edits, save them with this command, then quit with <code>:q!</code>:</p></div>
+      <div class="bn" lang="bn"><p><code>/etc/hosts</code>-এর মতো ফাইলে অ্যাডমিন অধিকার লাগে। পরের বার <code>sudo vi</code> দিয়ে খুলুন। ইতিমধ্যে এডিট করে ফেললে এই কমান্ডে সেভ করুন, তারপর <code>:q!</code> দিয়ে বের হন:</p></div>
+    </div>
+    <div class="termwrap" data-title="vi command line"><pre><code><span class="cm">:w !sudo tee % &gt; /dev/null</span></code></pre></div>
+  </details>
+
+  <details><summary><span class="en" lang="en">The terminal froze after I pressed Ctrl+S</span><span class="bn" lang="bn"><kbd>Ctrl</kbd>+<kbd>S</kbd> চাপার পর টার্মিনাল জমে গেছে</span></summary>
+    <div class="bi">
+      <div class="en" lang="en"><p><kbd>Ctrl</kbd>+<kbd>S</kbd> pauses terminal output. It does not save in vi. Press <kbd>Ctrl</kbd>+<kbd>Q</kbd> to resume. Save with <code>:w</code> instead.</p></div>
+      <div class="bn" lang="bn"><p><kbd>Ctrl</kbd>+<kbd>S</kbd> টার্মিনালের আউটপুট থামিয়ে দেয়। vi-তে এটি সেভ করে না। আবার চালু করতে <kbd>Ctrl</kbd>+<kbd>Q</kbd> চাপুন। সেভ করতে <code>:w</code> ব্যবহার করুন।</p></div>
+    </div></details>
+
+  <details><summary><span class="en" lang="en">Pasted code gets a staircase of indents</span><span class="bn" lang="bn">পেস্ট করা কোডের ইনডেন্ট সিঁড়ির মতো বেঁকে যাচ্ছে</span></summary>
+    <div class="bi">
+      <div class="en" lang="en"><p>Auto-indent is adding to the indent already in your text. Run <code>:set paste</code>, press <kbd>i</kbd>, paste, press <kbd>Esc</kbd>, then run <code>:set nopaste</code>.</p></div>
+      <div class="bn" lang="bn"><p>অটো-ইনডেন্ট আপনার লেখার আগের ইনডেন্টের ওপর আরও যোগ করছে। <code>:set paste</code> চালান, <kbd>i</kbd> চাপুন, পেস্ট করুন, <kbd>Esc</kbd> চাপুন, তারপর <code>:set nopaste</code> চালান।</p></div>
+    </div></details>
+</section>
+
+<footer>
+  <div class="bi">
+    <div class="en" lang="en"><p><strong>Next:</strong> run <code>vimtutor</code> in the terminal for a hands-on lesson, and use <code>:help</code> inside vi (for example <code>:help :w</code>) to read the manual.</p></div>
+    <div class="bn" lang="bn"><p><strong>এরপর:</strong> হাতেকলমে শিখতে টার্মিনালে <code>vimtutor</code> চালান, আর ম্যানুয়াল পড়তে vi-র ভেতরে <code>:help</code> ব্যবহার করুন (যেমন <code>:help :w</code>)।</p></div>
+  </div>
+</footer>
+
+</main>
+
+<script>
+(function(){
+  /* ---- language view ---- */
+  var body=document.body;
+  function setView(v){
+    body.setAttribute('data-view',v);
+    document.querySelectorAll('.seg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-v')===v));});
+    try{localStorage.setItem('vi-guide-view',v);}catch(e){}
+  }
+  var saved='both';
+  try{saved=localStorage.getItem('vi-guide-view')||'both';}catch(e){}
+  if(['both','en','bn'].indexOf(saved)<0) saved='both';
+  setView(saved);
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click',function(){setView(b.getAttribute('data-v'));});
+  });
+
+  /* ---- vi playground ---- */
+  var screen=document.getElementById('simScreen');
+  var input=document.getElementById('simIn');
+  var ROWS=8, FILE='practice.txt';
+  var mode,lines,cmd,msg,dirty,quit,pending,showNum,undo,savedLines;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function reset(){
+    mode='normal';lines=[''];cmd='';msg='"'+FILE+'" [New]';dirty=false;quit=false;pending='';showNum=false;undo=[];savedLines=null;
+  }
+  function snap(){undo.push(lines.slice());if(undo.length>50)undo.shift();}
+  function bytes(a){var n=0;for(var i=0;i<a.length;i++)n+=a[i].length+1;return n;}
+  function render(){
+    var h='';
+    if(quit){
+      h+='<div class="l"><span class="pr">user@ubuntu:~$</span> <span class="cm">cat '+FILE+'</span></div>';
+      if(savedLines){
+        savedLines.forEach(function(t){h+='<div class="l out">'+esc(t)+'</div>';});
+      }else{
+        h+='<div class="l out">cat: '+FILE+': No such file or directory</div>';
+      }
+      h+='<div class="l"><span class="pr">user@ubuntu:~$</span> <span class="cur"></span></div>';
+      h+='<div class="m"><button type="button" id="reopen" style="font:600 13px var(--f-mono);margin:6px 0;cursor:pointer">vi '+FILE+'</button></div>';
+      screen.innerHTML=h;
+      var rb=document.getElementById('reopen');
+      if(rb) rb.addEventListener('click',reopen);
+      return;
+    }
+    var view=lines.slice(-ROWS);
+    var offset=lines.length-view.length;
+    for(var i=0;i<ROWS;i++){
+      if(i<view.length){
+        var n=offset+i+1;
+        var last=(i===view.length-1);
+        h+='<div class="l">'+(showNum?'<span class="ln">'+('   '+n).slice(-3)+' </span>':'')+esc(view[i])+((last&&mode!=='cmd')?'<span class="cur"></span>':'')+'</div>';
+      }else{
+        h+='<div class="l t">~</div>';
+      }
+    }
+    var col=lines[lines.length-1].length;
+    h+='<div class="s"><span>'+FILE+(dirty?' [+]':'')+'</span><span>'+lines.length+','+col+'   All</span></div>';
+    var bottom;
+    if(mode==='cmd') bottom=':'+esc(cmd)+'<span class="cur"></span>';
+    else if(mode==='insert') bottom='-- INSERT --';
+    else bottom=esc(msg);
+    h+='<div class="m">'+(bottom||'&nbsp;')+'</div>';
+    screen.innerHTML=h;
+  }
+  function reopen(){
+    reset();
+    if(savedLines){lines=savedLines.slice();msg='"'+FILE+'" '+lines.length+'L, '+bytes(lines)+'B';}
+    render();
+    input.focus();
+  }
+  function write(){
+    savedLines=lines.slice();dirty=false;
+    msg='"'+FILE+'" '+lines.length+'L, '+bytes(lines)+'B written';
+  }
+  function runCmd(c){
+    c=c.trim();
+    if(c==='w'){write();}
+    else if(c==='q'){ if(dirty){msg='E37: No write since last change (add ! to override)';} else {quit=true;} }
+    else if(c==='wq'||c==='x'){write();quit=true;}
+    else if(c==='q!'){quit=true;}
+    else if(c==='set number'||c==='set nu'){showNum=true;msg='';}
+    else if(c==='set nonumber'||c==='set nonu'){showNum=false;msg='';}
+    else if(c===''){msg='';}
+    else{msg='E492: Not an editor command: '+c;}
+  }
+  function press(k){
+    if(quit) return;
+    if(mode==='insert'){
+      if(k==='Escape'){mode='normal';msg='';}
+      else if(k==='Enter'){lines.push('');dirty=true;}
+      else if(k==='Backspace'){
+        var l=lines[lines.length-1];
+        if(l.length){lines[lines.length-1]=l.slice(0,-1);}
+        else if(lines.length>1){lines.pop();}
+        dirty=true;
+      }
+      else if(k.length===1){lines[lines.length-1]+=k;dirty=true;}
+    }else if(mode==='cmd'){
+      if(k==='Escape'){mode='normal';cmd='';msg='';}
+      else if(k==='Enter'){mode='normal';var c=cmd;cmd='';runCmd(c);}
+      else if(k==='Backspace'){ if(cmd.length){cmd=cmd.slice(0,-1);} else {mode='normal';} }
+      else if(k.length===1){cmd+=k;}
+    }else{
+      if(k==='d'){
+        if(pending==='d'){
+          pending='';snap();
+          if(lines.length>1){lines.pop();}else{lines=[''];}
+          dirty=true;msg='';
+        }else{pending='d';msg='d';}
+        render();return;
+      }
+      pending='';
+      if(k==='i'||k==='a'){snap();mode='insert';msg='';}
+      else if(k==='o'){snap();lines.push('');mode='insert';dirty=true;msg='';}
+      else if(k===':'){mode='cmd';cmd='';}
+      else if(k==='x'){
+        snap();var t=lines[lines.length-1];
+        if(t.length){lines[lines.length-1]=t.slice(0,-1);dirty=true;}
+        msg='';
+      }
+      else if(k==='u'){
+        if(undo.length){lines=undo.pop();dirty=true;msg='1 change; before #1';}
+        else{msg='Already at oldest change';}
+      }
+      else if(k==='Escape'){msg='';}
+      else if(k.length===1){msg='"'+k+'" is not in this mini playground';}
+    }
+    render();
+  }
+  function runCmdKeys(c){
+    press('Escape');press(':');
+    for(var i=0;i<c.length;i++)press(c[i]);
+    press('Enter');
+  }
+  screen.addEventListener('click',function(){input.focus();});
+  input.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='Escape'||k==='Enter'||k==='Backspace'){e.preventDefault();press(k);}
+  });
+  input.addEventListener('input',function(){
+    var v=input.value;input.value='';
+    for(var i=0;i<v.length;i++)press(v[i]);
+  });
+  document.getElementById('simBtns').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.k){press(b.dataset.k);}
+    else if(b.dataset.seq){for(var i=0;i<b.dataset.seq.length;i++)press(b.dataset.seq[i]);}
+    else if(b.dataset.cmd){runCmdKeys(b.dataset.cmd);}
+  });
+  reset();render();
+})();
+</script>
+
+</body></html>
